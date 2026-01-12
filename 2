@@ -1,0 +1,110 @@
+-- [[ UNIVERSAL GODMODE SCRIPT ]] --
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+
+local player = Players.LocalPlayer
+
+-- State Fitur
+local _G = {
+    GodModeActive = true
+}
+
+-- ==========================================
+-- 1. LOGIKA UTAMA (KEBAL & ANTI-LASER)
+-- ==========================================
+local function ApplyGodmodeLogic()
+    RunService.Stepped:Connect(function()
+        if _G.GodModeActive and player.Character then
+            local hum = player.Character:FindFirstChildOfClass("Humanoid")
+            if hum then
+                -- Mencegah Status Mati
+                hum:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+                if hum.Health < hum.MaxHealth then
+                    hum.Health = hum.MaxHealth
+                end
+            end
+            -- Anti Laser (Menonaktifkan deteksi sentuhan pada tubuh)
+            for _, v in pairs(player.Character:GetDescendants()) do
+                if v:IsA("BasePart") then
+                    v.CanTouch = false
+                end
+            end
+        elseif not _G.GodModeActive and player.Character then
+            -- Mengembalikan fungsi sentuh normal jika OFF
+            for _, v in pairs(player.Character:GetDescendants()) do
+                if v:IsA("BasePart") then
+                    v.CanTouch = true
+                end
+            end
+        end
+    end)
+end
+
+-- ==========================================
+-- 2. MENU GUI
+-- ==========================================
+local MainGui = Instance.new("ScreenGui", CoreGui)
+MainGui.Name = "UniversalGodmodeMenu"
+
+-- Frame Utama
+local Frame = Instance.new("Frame", MainGui)
+Frame.Size = UDim2.new(0, 200, 0, 110)
+Frame.Position = UDim2.new(0.5, -100, 0.5, -55)
+Frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+Frame.Active = true
+Frame.Draggable = true
+Instance.new("UICorner", Frame)
+
+-- Efek Border (Warna Biru Langit Tetap)
+local Stroke = Instance.new("UIStroke", Frame)
+Stroke.Thickness = 2
+Stroke.Color = Color3.fromRGB(0, 170, 255)
+
+-- Tombol Floating (Buka/Tutup GUI)
+local ToggleBtn = Instance.new("TextButton", MainGui)
+ToggleBtn.Size = UDim2.new(0, 50, 0, 50)
+ToggleBtn.Position = UDim2.new(0, 15, 0.5, -25)
+ToggleBtn.Text = "MENU" -- Nama tombol diubah menjadi MENU
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+ToggleBtn.TextColor3 = Color3.new(1, 1, 1)
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.Draggable = true
+local btnCorner = Instance.new("UICorner", ToggleBtn)
+btnCorner.CornerRadius = UDim.new(1, 0)
+
+local btnStroke = Instance.new("UIStroke", ToggleBtn)
+btnStroke.Thickness = 2
+btnStroke.Color = Color3.fromRGB(0, 170, 255)
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    Frame.Visible = not Frame.Visible
+end)
+
+-- Judul GUI
+local Title = Instance.new("TextLabel", Frame)
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "GODMODE SCRIPT"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 16
+
+-- Tombol Status ON/OFF
+local ActionBtn = Instance.new("TextButton", Frame)
+ActionBtn.Size = UDim2.new(0.9, 0, 0, 45)
+ActionBtn.Position = UDim2.new(0.05, 0, 0, 50)
+ActionBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 100)
+ActionBtn.Text = "STATUS: ON"
+ActionBtn.TextColor3 = Color3.new(1, 1, 1)
+ActionBtn.Font = Enum.Font.GothamBold
+Instance.new("UICorner", ActionBtn)
+
+ActionBtn.MouseButton1Click:Connect(function()
+    _G.GodModeActive = not _G.GodModeActive
+    ActionBtn.Text = "STATUS: " .. (_G.GodModeActive and "ON" or "OFF")
+    ActionBtn.BackgroundColor3 = _G.GodModeActive and Color3.fromRGB(0, 150, 100) or Color3.fromRGB(150, 50, 50)
+end)
+
+-- Eksekusi
+ApplyGodmodeLogic()
